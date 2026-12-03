@@ -44,7 +44,7 @@ pub type UpstreamClient = Client<HttpsConnector<HttpConnector>, Full<Bytes>>;
 /// Upstream client: TLS (rustls + webpki roots) is mandatory. `https_only`
 /// makes the connector refuse any `http://` URI, so a credential-bearing
 /// request can never leave the broker in plaintext.
-fn no_redirect_client() -> UpstreamClient {
+pub fn upstream_client() -> UpstreamClient {
   let connector = HttpsConnectorBuilder::new()
     .with_provider_and_webpki_roots(rustls::crypto::ring::default_provider())
     .expect("ring provider supports default TLS versions")
@@ -58,7 +58,7 @@ fn no_redirect_client() -> UpstreamClient {
 pub fn new_proxy_state(policy: Policy) -> ProxyState {
   ProxyState {
     policy: Arc::new(policy),
-    client: no_redirect_client(),
+    client: upstream_client(),
   }
 }
 
@@ -237,7 +237,7 @@ mod tests {
       buf
     });
 
-    let client = no_redirect_client();
+    let client = upstream_client();
     // Handshake fails (no TLS server); only the first bytes matter.
     let _ = tokio::time::timeout(
       Duration::from_secs(5),
@@ -257,7 +257,7 @@ mod tests {
   async fn plain_http_uri_is_refused_by_connector() {
     let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
     let port = listener.local_addr().unwrap().port();
-    let client = no_redirect_client();
+    let client = upstream_client();
     let res = client.request(get(&format!("http://127.0.0.1:{port}/"))).await;
     assert!(res.is_err(), "http:// must not be sent");
     let accepted = tokio::time::timeout(Duration::from_millis(200), listener.accept()).await;

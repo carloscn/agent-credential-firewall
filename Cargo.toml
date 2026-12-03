@@ -29,7 +29,9 @@ url = "2"
 hyper-rustls = { version = "0.27", default-features = false, features = ["http1", "ring", "webpki-roots", "tls12"] }
 rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
 zeroize = "1"
+jsonwebtoken = { version = "9", default-features = false }
 
 [dev-dependencies]
 tower = { version = "0.5", features = ["util"] }
 hyper = { version = "1", features = ["server"] }
+jsonwebtoken = { version = "9", default-features = false, features = ["use_pem"] }

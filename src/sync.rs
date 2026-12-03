@@ -203,6 +203,8 @@ mod tests {
         pass_binary_path: "pass".into(),
         bws_access_pass_entry: Some("x".into()),
         request_timeout_secs: 1,
+        bws_access_credential: None,
+        cf_access: None,
       },
       secrets: HashMap::from([(
         "cf_dns_read".into(),

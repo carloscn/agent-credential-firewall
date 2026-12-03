@@ -67,6 +67,8 @@ mod tests {
         pass_binary_path: "/bin/false".into(),
         bws_access_pass_entry: None,
         request_timeout_secs: 1,
+        bws_access_credential: None,
+        cf_access: None,
       },
       secrets: HashMap::from([(
         "cf_dns_read".into(),

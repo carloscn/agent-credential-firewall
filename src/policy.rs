@@ -14,6 +14,23 @@ pub struct BrokerConfig {
   pub bws_access_pass_entry: Option<String>,
   #[serde(default = "default_timeout")]
   pub request_timeout_secs: u64,
+  /// systemd credential name holding the BWS access token
+  /// (`LoadCredential[Encrypted]=<name>:…`); read from `$CREDENTIALS_DIRECTORY`.
+  /// Takes precedence over `bws_access_pass_entry`. For service deployments.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub bws_access_credential: Option<String>,
+  /// Require a valid Cloudflare Access JWT on every request. Mandatory when
+  /// `listen_addr` is not a loopback address.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub cf_access: Option<CfAccessConfig>,
+}
+
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct CfAccessConfig {
+  /// e.g. `team.cloudflareaccess.com`
+  pub team_domain: String,
+  /// The Access application's AUD tag.
+  pub aud: String,
 }
 
 fn default_timeout() -> u64 {
