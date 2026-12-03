@@ -27,6 +27,11 @@ fn default_pass_binary() -> String {
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct SecretPolicy {
   pub bws_id: String,
+  /// BWS secret key (name), recorded by `cred-broker init` so `/catalog`
+  /// never has to call `bws secret list`. Absent in policies written by
+  /// older versions; `/catalog` then shows the policy key instead.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub bws_key: Option<String>,
   pub allowed_hosts: Vec<String>,
   pub allowed_methods: Vec<String>,
   pub allowed_path_prefixes: Vec<String>,

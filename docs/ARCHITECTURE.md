@@ -35,7 +35,7 @@ Agent (REE)  --IPC-->  Broker (TEE)  --HTTPS-->  上游 API
 
 | 方法 | 路径 | 用途 |
 |------|------|------|
-| GET | `/catalog` | Agent 发现 `policy_key` / 白名单（无 secret value） |
+| GET | `/catalog` | Agent 发现 `policy_key` / 白名单（只读 `policy.toml`，不调用 `bws`；无 secret value、无 BWS UUID） |
 | POST | `/proxy` | 转发；Body 见 `README` 示例 |
 
 错误码：400 格式/协议；403 策略；502 `bws` 或上游失败（错误信息脱敏）。
@@ -43,7 +43,7 @@ Agent (REE)  --IPC-->  Broker (TEE)  --HTTPS-->  上游 API
 ## 配置模型
 
 - **`allowlist.toml`**：`match_bws_key` + 白名单（人写）。
-- **`cred-broker sync-policy -q`**：`pass` + `bws secret list` → 生成 **`policy.toml`**（含 `bws_id`）。
+- **`cred-broker sync-policy -q`**：`pass` + `bws secret list` → 生成 **`policy.toml`**（含 `bws_id`、`bws_key`）。bws 2.x 的 list 会带出所有 secret 的值：broker 不解析这些值，并清零原始输出；只有 `init` / `sync-policy` 会执行 list。
 
 ## 部署演进
 

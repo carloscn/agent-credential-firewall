@@ -82,6 +82,7 @@ fn build_policy(allowlist: &Allowlist, list: &[BwsSecretMeta]) -> Result<Policy,
       policy_key.clone(),
       SecretPolicy {
         bws_id: meta.id.clone(),
+        bws_key: Some(meta.key.clone()),
         allowed_hosts: entry.allowed_hosts.clone(),
         allowed_methods: entry.allowed_methods.clone(),
         allowed_path_prefixes: entry.allowed_path_prefixes.clone(),
@@ -224,6 +225,10 @@ mod tests {
     }];
     let policy = build_policy(&sample_allowlist(), &list).unwrap();
     assert_eq!(policy.secrets["cf_dns_read"].bws_id, "uuid-1");
+    assert_eq!(
+      policy.secrets["cf_dns_read"].bws_key.as_deref(),
+      Some("cloudflare-dns-read")
+    );
   }
 
   #[test]

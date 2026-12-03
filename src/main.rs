@@ -29,7 +29,7 @@ async fn proxy_handler(
 async fn catalog_handler(
   axum::extract::State(state): axum::extract::State<Arc<ProxyState>>,
 ) -> Json<catalog::CatalogResponse> {
-  Json(catalog::catalog_for_agent(state.as_ref()).await)
+  Json(catalog::catalog_for_agent(state.as_ref()))
 }
 
 #[tokio::main]

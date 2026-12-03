@@ -16,6 +16,7 @@ use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 use std::time::Duration;
 use url::Url;
+use zeroize::{Zeroize, Zeroizing};
 
 #[derive(Debug, Deserialize)]
 pub struct ProxyRequest {
@@ -96,25 +97,25 @@ pub async fn handle_proxy(
   }
 
   // One fetch per policy key per request
-  let mut loaded: HashMap<String, String> = HashMap::new();
-  for ph in &placeholders {
-    loaded.entry(ph.policy_key.clone()).or_insert_with(|| "".into());
-  }
-  for key in loaded.keys().cloned().collect::<Vec<_>>() {
-    let secret_policy = state.policy.secrets.get(&key).expect("validated");
+  let keys: HashSet<&str> = placeholders.iter().map(|p| p.policy_key.as_str()).collect();
+  let mut loaded: HashMap<String, Zeroizing<String>> = HashMap::new();
+  for key in keys {
+    let secret_policy = state.policy.secrets.get(key).expect("validated");
     let value = bws::secret_get(&state.policy.broker, &secret_policy.bws_id)
-    .await
-    .map_err(|_| BrokerError::BadGateway("credential unavailable".into()))?;
-    loaded.insert(key, value);
+      .await
+      .map_err(|_| BrokerError::BadGateway("credential unavailable".into()))?;
+    loaded.insert(key.to_string(), value);
   }
 
-  let secret_values: Vec<String> = loaded.values().cloned().collect();
-
-  let mut out_headers = req.headers.clone();
+  // Header values carrying secrets; zeroed when this guard drops. Copies made
+  // inside hyper (HeaderValue, connection buffers) cannot be cleared from here.
+  let mut out_headers = ZeroOnDrop(req.headers.clone());
   for ph in &placeholders {
     let secret = loaded.get(&ph.policy_key).expect("loaded");
-    let entry = out_headers.get_mut(&ph.header).expect("header exists");
-    *entry = replace_placeholder(entry, &ph.full_match, secret);
+    let entry = out_headers.0.get_mut(&ph.header).expect("header exists");
+    let replaced = replace_placeholder(entry, &ph.full_match, secret);
+    entry.zeroize();
+    *entry = replaced;
   }
 
   let method: Method = req
@@ -132,7 +133,7 @@ pub async fn handle_proxy(
 
   let mut request_builder = Request::builder().method(method).uri(url.as_str());
   if let Some(headers_mut) = request_builder.headers_mut() {
-    for (name, value) in &out_headers {
+    for (name, value) in &out_headers.0 {
       let name: HeaderName = name
         .parse()
         .map_err(|_| BrokerError::BadRequest(format!("invalid header name: {name}")))?;
@@ -175,12 +176,14 @@ pub async fn handle_proxy(
     .to_bytes();
   let body_str = String::from_utf8_lossy(&body_bytes).into_owned();
 
+  let secret_values: Vec<&str> = loaded.values().map(|v| v.as_str()).collect();
   let scrubbed_headers = scrub_headers(&resp_headers, &secret_values);
   let scrubbed_body = scrub_body(&body_str, &secret_values);
-
-  // Drop secrets from this stack frame scope
-  drop(loaded);
   drop(secret_values);
+
+  // Zero secrets as soon as they are no longer needed.
+  drop(out_headers);
+  drop(loaded);
 
   tracing::info!(
     status,
@@ -196,6 +199,16 @@ pub async fn handle_proxy(
     body: scrubbed_body,
   })
 }
+struct ZeroOnDrop(HashMap<String, String>);
+
+impl Drop for ZeroOnDrop {
+  fn drop(&mut self) {
+    for v in self.0.values_mut() {
+      v.zeroize();
+    }
+  }
+}
+
 #[cfg(test)]
 mod tests {
   use super::*;
