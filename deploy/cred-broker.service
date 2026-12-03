@@ -1,0 +1,22 @@
+# 系统单元：必须与 pass 属同一 Linux 用户（见 User=/HOME=）
+# install:
+#   sudo cp deploy/cred-broker.service /etc/systemd/system/
+#   sudo systemctl daemon-reload
+#   sudo systemctl enable --now cred-broker
+[Unit]
+Description=Local Credential Broker
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=carlos
+Group=carlos
+Environment=HOME=/home/carlos
+Environment=GNUPGHOME=/home/carlos/.gnupg
+ExecStart=/usr/local/bin/cred-broker
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

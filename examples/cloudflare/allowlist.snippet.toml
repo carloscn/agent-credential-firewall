@@ -1,0 +1,8 @@
+# 追加到 ~/.config/cred-broker/allowlist.toml，然后：cred-broker init
+
+[secrets.cf_api]
+match_bws_key = "PROD__CLOUDFLARE__YOUR_API__TOKEN"
+allowed_hosts = ["api.cloudflare.com"]
+allowed_methods = ["GET"]
+allowed_path_prefixes = ["/client/v4/"]
+inject_headers = ["Authorization"]

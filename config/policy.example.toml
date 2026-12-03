@@ -1,0 +1,20 @@
+[broker]
+listen_addr = "127.0.0.1:18443"
+bws_binary_path = "/usr/local/bin/bws"
+pass_binary_path = "pass"
+bws_access_pass_entry = "cred-broker/bws-access-token"
+request_timeout_secs = 30
+
+[secrets.cf_dns_read]
+bws_id = "8f9a1234-xxxx-xxxx-xxxx-xxxxxxxxxxxx"
+allowed_hosts = ["api.cloudflare.com"]
+allowed_methods = ["GET"]
+allowed_path_prefixes = ["/client/v4/zones/"]
+inject_headers = ["Authorization"]
+
+[secrets.ts_devices_read]
+bws_id = "3c1b5678-xxxx-xxxx-xxxx-xxxxxxxxxxxx"
+allowed_hosts = ["api.tailscale.com"]
+allowed_methods = ["GET"]
+allowed_path_prefixes = ["/api/v2/tailnet/"]
+inject_headers = ["Authorization"]

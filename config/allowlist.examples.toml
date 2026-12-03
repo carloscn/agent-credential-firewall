@@ -1,0 +1,8 @@
+# 复制到 ~/.config/cred-broker/allowlist.toml — 完整 walkthrough: docs/examples/cloudflare.md
+
+[secrets.cf_api]
+match_bws_key = "PROD__CLOUDFLARE__YOUR_API__TOKEN"
+allowed_hosts = ["api.cloudflare.com"]
+allowed_methods = ["GET"]
+allowed_path_prefixes = ["/client/v4/"]
+inject_headers = ["Authorization"]

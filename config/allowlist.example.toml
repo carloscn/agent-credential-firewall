@@ -1,0 +1,9 @@
+# 在 [secrets.*] 里为每个 API 加白名单；match_bws_key 须与 `bws secret list` 里的 key 一致。
+# 可参考 config/allowlist.examples.toml
+
+[broker]
+listen_addr = "127.0.0.1:18443"
+bws_binary_path = "/usr/local/bin/bws"
+pass_binary_path = "pass"
+bws_access_pass_entry = "cred-broker/bws-access-token"
+request_timeout_secs = 30

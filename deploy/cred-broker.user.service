@@ -1,0 +1,20 @@
+# 推荐：与 pass/gpg 同用户会话
+# install:
+#   mkdir -p ~/.config/systemd/user
+#   cp deploy/cred-broker.user.service ~/.config/systemd/user/cred-broker.service
+#   systemctl --user daemon-reload
+#   systemctl --user enable --now cred-broker
+[Unit]
+Description=Local Credential Broker (Agent credential proxy)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+ExecStart=/usr/local/bin/cred-broker
+Restart=on-failure
+RestartSec=3
+# 默认 policy：~/.config/cred-broker/policy.toml（勿设 BWS_ACCESS_TOKEN）
+
+[Install]
+WantedBy=default.target
